@@ -1,0 +1,60 @@
+{% extends 'catalogo/base.html' %}
+
+{% block title %}Catálogo de maquinaria diesel{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div>
+        <p class="eyebrow">Venta y compra de maquinaria pesada</p>
+        <h1>Encuentra equipos diesel listos para trabajar.</h1>
+        <p>Explora 10 modelos destacados, revisa sus precios y publica tus propias máquinas con un proceso simple.</p>
+        <div class="cta-row">
+            {% if user.is_authenticated %}
+                <a class="button primary" href="{% url 'machine_create' %}">Publicar nueva máquina</a>
+                <a class="button secondary" href="{% url 'dashboard' %}">Ver mi panel</a>
+            {% else %}
+                <a class="button primary" href="{% url 'register' %}">Crear cuenta</a>
+                <a class="button secondary" href="{% url 'login' %}">Iniciar sesión</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="info-strip">
+    <div class="info-card">
+        <h3>Flujo de compra</h3>
+        <p>Elige un equipo, revisa sus datos y envía una solicitud para recibir información del vendedor.</p>
+    </div>
+    <div class="info-card">
+        <h3>Flujo de venta</h3>
+        <p>Sube tu máquina con precio, estado y ubicación para que los compradores te contacten.</p>
+    </div>
+</section>
+
+<section class="grid">
+    {% for machine in machines %}
+        <article class="card">
+            <div class="card-top">
+                <span class="status {{ machine.status }}">{{ machine.get_status_display }}</span>
+                <span class="category">{{ machine.get_category_display }}</span>
+            </div>
+            {% if machine.image_url %}
+                <img class="machine-image" src="{{ machine.image_url }}" alt="{{ machine.name }}">
+            {% endif %}
+            <h3>{{ machine.name }}</h3>
+            <p>{{ machine.description|truncatechars:110 }}</p>
+            <div class="meta-row">
+                <span>Precio</span>
+                <strong>${{ machine.price }}</strong>
+            </div>
+            <div class="meta-row">
+                <span>Condición</span>
+                <strong>{{ machine.get_condition_display }}</strong>
+            </div>
+            <a class="button secondary" href="{% url 'machine_detail' machine.pk %}">Solicitar información</a>
+        </article>
+    {% empty %}
+        <p>No hay maquinaria publicada aún.</p>
+    {% endfor %}
+</section>
+{% endblock %}

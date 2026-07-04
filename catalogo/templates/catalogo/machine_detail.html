@@ -1,0 +1,77 @@
+{% extends 'catalogo/base.html' %}
+
+{% block title %}{{ machine.name }}{% endblock %}
+
+{% block content %}
+<section class="detail-card">
+    <div class="detail-header">
+        <div>
+            <p class="eyebrow">{{ machine.get_category_display }}</p>
+            <h1>{{ machine.name }}</h1>
+            <p>{{ machine.description }}</p>
+        </div>
+        <div class="price-box">
+            <span>Precio actual</span>
+            <strong>${{ machine.price }}</strong>
+            <span class="status {{ machine.status }}">{{ machine.get_status_display }}</span>
+        </div>
+    </div>
+
+    {% if machine.image_url %}
+        <img class="detail-image" src="{{ machine.image_url }}" alt="{{ machine.name }}">
+    {% endif %}
+
+    <div class="detail-grid">
+        <div>
+            <h3>Información clave</h3>
+            <ul class="detail-list">
+                <li><strong>Condición:</strong> {{ machine.get_condition_display }}</li>
+                <li><strong>Año:</strong> {{ machine.year }}</li>
+                <li><strong>Horas:</strong> {{ machine.hours }}</li>
+                <li><strong>Ubicación:</strong> {{ machine.location }}</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Notas del vendedor</h3>
+            <p>{{ machine.seller_notes|default:'Sin observaciones adicionales.' }}</p>
+            <p><strong>Publicado por:</strong> {{ machine.created_by.username }}</p>
+            {% if user.is_authenticated and user == machine.created_by or user.is_superuser %}
+                <div class="actions">
+                    <a class="button secondary" href="{% url 'machine_update' machine.pk %}">Editar</a>
+                    <a class="button danger" href="{% url 'machine_delete' machine.pk %}">Eliminar</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-grid inquiry-section">
+        <div class="inquiry-card">
+            <h3>Solicitar compra</h3>
+            <p>Completa este formulario para recibir información del vendedor y avanzar en la negociación.</p>
+            <form method="post" action="{% url 'machine_inquiry' machine.pk %}" class="form-stack">
+                {% csrf_token %}
+                {{ inquiry_form.non_field_errors }}
+                {% for field in inquiry_form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="errorlist">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button class="button primary" type="submit">Enviar solicitud</button>
+            </form>
+        </div>
+        <div class="inquiry-card">
+            <h3>Venta rápida</h3>
+            <p>Si deseas vender tu equipo, crea un anuncio con precio, estado, año y ubicación desde tu panel.</p>
+            {% if user.is_authenticated %}
+                <a class="button secondary" href="{% url 'machine_create' %}">Publicar equipo</a>
+            {% else %}
+                <a class="button secondary" href="{% url 'register' %}">Crear cuenta para vender</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

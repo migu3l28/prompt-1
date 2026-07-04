@@ -1,0 +1,15 @@
+{% extends 'catalogo/base.html' %}
+
+{% block title %}Eliminar maquinaria{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>Eliminar {{ machine.name }}</h1>
+    <p>¿Deseas eliminar esta publicación de manera permanente?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="button danger" type="submit">Sí, eliminar</button>
+        <a class="button secondary" href="{% url 'machine_detail' machine.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

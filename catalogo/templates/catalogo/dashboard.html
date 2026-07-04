@@ -1,0 +1,71 @@
+{% extends 'catalogo/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div>
+        <p class="eyebrow">Área privada</p>
+        <h1>Hola, {{ user.username }}.</h1>
+        <p>Aquí podrás revisar tus publicaciones, agregar nuevas máquinas y administrar tus ventas.</p>
+        <div class="cta-row">
+            <a class="button primary" href="{% url 'machine_create' %}">Publicar una máquina</a>
+            <a class="button secondary" href="{% url 'logout' %}">Cerrar sesión</a>
+        </div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat-card">
+        <h3>{{ machines.count }}</h3>
+        <p>Publicaciones activas</p>
+    </div>
+    <div class="stat-card">
+        <h3>${{ total_inventory }}</h3>
+        <p>Valor total en catálogo</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ inquiries.count }}</h3>
+        <p>Solicitudes de compra</p>
+    </div>
+</section>
+
+<section class="info-strip">
+    <div class="info-card">
+        <h3>Cómo vender en 3 pasos</h3>
+        <p>1. Sube tu equipo. 2. Añade precio y estado. 3. Recibe solicitudes de compradores.</p>
+    </div>
+</section>
+
+<section class="grid">
+    {% for machine in machines %}
+        <article class="card">
+            <h3>{{ machine.name }}</h3>
+            <p>{{ machine.description|truncatechars:90 }}</p>
+            <div class="meta-row">
+                <span>Precio</span>
+                <strong>${{ machine.price }}</strong>
+            </div>
+            <div class="actions">
+                <a class="button secondary" href="{% url 'machine_detail' machine.pk %}">Ver</a>
+                <a class="button secondary" href="{% url 'machine_update' machine.pk %}">Editar</a>
+            </div>
+        </article>
+    {% empty %}
+        <p>Aún no tienes publicaciones. Empieza subiendo una máquina.</p>
+    {% endfor %}
+</section>
+
+{% if inquiries %}
+<section class="detail-card">
+    <h2>Solicitudes recibidas</h2>
+    {% for inquiry in inquiries %}
+        <div class="inquiry-item">
+            <p><strong>{{ inquiry.full_name }}</strong> — {{ inquiry.email }}</p>
+            <p>{{ inquiry.message }}</p>
+            <small>{{ inquiry.machine.name }} · {{ inquiry.created_at }}</small>
+        </div>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
